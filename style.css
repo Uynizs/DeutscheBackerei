@@ -240,3 +240,13 @@ html,body{height:100%; overflow:hidden}
 @keyframes pop{from{transform:scale(.4); opacity:0}}
 .scene{display:flex; align-items:flex-end; justify-content:center}
 .scene svg{width:50%; height:auto}
+
+/* ORDER: hiện hết món cùng lúc, không phải kéo */
+.lines{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; overflow:visible}
+.line{max-width:none; min-width:0}
+.line .txt{flex:1; min-width:0; overflow-wrap:anywhere}
+.line.on .de::after{content:" ✓"; color:var(--sage)}
+.speech.seller{display:none}
+.speech.cust>div{min-width:0; flex:1}
+.speech.cust .de{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.speech.cust .vi{display:none}
