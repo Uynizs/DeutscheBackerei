@@ -57,7 +57,7 @@ let plate = emptyPlate();
 const modalOpen = () => !!document.querySelector('.modal:not(.hidden)');
 const sideways = () => matchMedia('(orientation: landscape) and (max-height: 500px) and (pointer: coarse)').matches;
 const running = () => !sideways() && state.phase === 'open' && view === 'play' && !paused && !modalOpen() && !document.hidden;
-const xpNeeded = lv => 60 + lv * 4; // tổng ~25.700 XP tới Lv 100 (khoảng 1 tuần, ~1 giờ/ngày)
+const xpNeeded = lv => 220 + lv; // XP cần để lên cấp: đổi số 220 (tăng = chậm hơn, giảm = nhanh hơn)
 const cap = () => 20 + state.storageLevel * 10;
 const unlocked = list => list.filter(x => x.unlockLv <= state.level);
 const inStock = list => unlocked(list).filter(x => state.stock[x.id] > 0);
