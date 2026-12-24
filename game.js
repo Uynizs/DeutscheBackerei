@@ -57,7 +57,7 @@ let plate = emptyPlate();
 const modalOpen = () => !!document.querySelector('.modal:not(.hidden)');
 const sideways = () => matchMedia('(orientation: landscape) and (max-height: 500px) and (pointer: coarse)').matches;
 const running = () => !sideways() && state.phase === 'open' && view === 'play' && !paused && !modalOpen() && !document.hidden;
-const xpNeeded = lv => lv < 10 ? 100 : lv < 60 ? 200 : 350;
+const xpNeeded = lv => lv < 10 ? 100 : lv < 60 ? 200 : 600;
 const cap = () => 20 + state.storageLevel * 10;
 const unlocked = list => list.filter(x => x.unlockLv <= state.level);
 const inStock = list => unlocked(list).filter(x => state.stock[x.id] > 0);
