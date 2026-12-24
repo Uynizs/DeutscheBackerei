@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#103B66" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <title>Deutsche Bäckerei Deluxe</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="app">
+  <div id="lights" class="lights"></div>
+  <div id="toast" class="toast"></div>
+  <div id="pauseBanner" class="pause-banner hidden">Đang tạm dừng (Pause) · Bấm ▶ để tiếp tục</div>
+
+  <!-- HEADER / HUD -->
+  <header class="hud">
+    <div class="hud-top">
+      <div>
+        <h1 id="shopTitle">Deutsche Bäckerei</h1>
+        <div id="dayLabel" class="sub">Tag 1 · Vorbereitung</div>
+      </div>
+      <div class="hud-controls">
+        <button id="btnVi" class="icon-btn" onclick="toggleStudyMode()" title="Ẩn/hiện nghĩa tiếng Việt">VI</button>
+        <button id="btnSound" class="icon-btn" onclick="toggleSound()" title="Bật/tắt âm thanh">🔊</button>
+        <button id="btnPause" class="icon-btn" onclick="togglePause()" title="Tạm dừng">❚❚</button>
+      </div>
+    </div>
+    <div class="hud-stats">
+      <div class="stat-pill">Lv <b id="level">1</b> <span id="xpText" class="muted">0/189 XP</span>
+        <div class="xp-bar"><div id="xpFill" class="xp-fill"></div></div>
+      </div>
+      <div class="stat-pill">💶 <b id="money">90</b> €</div>
+      <div class="stat-pill">📈 <b id="revenue">0</b> €</div>
+      <div class="stat-pill">⭐ <b id="rating">5.0</b></div>
+      <div class="stat-pill">🏆 <b id="fame">0</b></div>
+      <div class="stat-pill">🔥 ×<b id="combo">0</b></div>
+    </div>
+    <div id="decorStrip" class="decor-strip"></div>
+  </header>
+
+  <!-- MAIN VIEWS -->
+  <main class="container">
+    <!-- VIEW: PLAY -->
+    <section id="view-play" class="view">
+      <!-- Prep panel -->
+      <div id="prepPanel" class="card center">
+        <div id="decorPrep" class="decor-strip center"></div>
+        <h2 id="prepTitle">Guten Morgen! Tag 1</h2>
+        <p id="prepInfo" class="muted">Sẵn sàng mở cửa.</p>
+        <div class="row-btns">
+          <button class="btn primary" onclick="openShop()">Laden öffnen · Mở cửa</button>
+          <button class="btn ghost" onclick="switchView('restock')">Einkauf · Nhập hàng</button>
+        </div>
+      </div>
+
+      <!-- Open panel -->
+      <div id="openPanel" class="hidden">
+        <!-- KHỐI CỐ ĐỊNH: khách + phiếu + đĩa + lò -->
+        <div id="orderStation" class="card station">
+          <div class="cust-top">
+            <span id="dayProgress" class="badge">Kunde 1 / 10</span>
+            <div class="patience-wrap"><span>⏳ <b id="patienceText">45</b>s</span><div class="patience-bar"><div id="patienceBar"></div></div></div>
+          </div>
+          <div id="staffNotice"></div>
+          <div class="cust-row">
+            <div><div id="custAvatar" class="avatar lg"></div><div id="custName" class="cust-name">Kunde</div></div>
+            <div class="cust-dialog"><div id="sellerSpeech" class="speech seller"></div><div id="custSpeech" class="speech cust"></div></div>
+          </div>
+          <div id="orderTicket" class="ticket"></div>
+          <div class="work-top">
+            <div class="plate-col">
+              <div class="plate-area">
+                <div id="visualPlate" class="food raw"></div>
+                <div id="visualDrink" class="drink"></div>
+              </div>
+              <div id="itemCount" class="muted small-txt">0 thành phần</div>
+            </div>
+            <button id="btnOvenBox" class="oven-box" onclick="toggleOven()">
+              <div id="ovenVisual"></div>
+              <span id="bakeStatus" class="bake-badge-mini">Bấm lò</span>
+              <div class="oven-bar"><i class="sweet"></i><div id="ovenBar"></div></div>
+            </button>
+          </div>
+        </div>
+        <!-- KHU NGUYÊN LIỆU CUỘN RIÊNG -->
+        <div class="pantry">
+          <div id="kitchenTabs" class="tabs"></div>
+          <div id="kitchenGrid" class="grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: RESTOCK -->
+    <section id="view-restock" class="view hidden">
+      <div class="card">
+        <h2>Einkauf · Nhập hàng</h2>
+        <p id="restockInfo" class="muted"></p>
+        <div class="row-btns" style="margin-bottom:12px">
+          <button id="btnRestockAll" class="btn primary" onclick="restockAll()">+5 tất cả</button>
+          <button id="btnRestockGo" class="btn ghost" onclick="leaveRestock()">Quay lại</button>
+        </div>
+        <div id="restockList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- VIEW: SHOP -->
+    <section id="view-shop" class="view hidden">
+      <div class="card">
+        <h2>Geschäft · Quản lý tiệm</h2>
+        <div class="stats-grid">
+          <div class="mini-stat"><span class="muted">Cấp độ</span><b id="statLevel">1/100</b></div>
+          <div class="mini-stat"><span class="muted">Đã phục vụ</span><b id="statServed">0</b></div>
+          <div class="mini-stat"><span class="muted">Tổng doanh thu</span><b id="statRevenue">0 €</b></div>
+        </div>
+        <h3 style="margin-top:14px">Lịch sử lợi nhuận</h3>
+        <div id="history"></div>
+      </div>
+
+      <div class="card">
+        <h3>Nâng cấp &amp; Nhân viên</h3>
+        <div id="upgradeList" class="list"></div>
+      </div>
+
+      <div class="card">
+        <h3>Trang trí (Lv 30)</h3>
+        <div id="decorShop" class="list"></div>
+      </div>
+
+      <div class="card">
+        <h3>Chi nhánh 2 (Lv 70)</h3>
+        <div id="branchShop"></div>
+      </div>
+
+      <div class="card">
+        <h3>Sự kiện danh vọng (Lv 80)</h3>
+        <div id="eventShop"></div>
+      </div>
+
+      <div class="card">
+        <h3>Siêu xe &amp; Bất động sản (Lv 90)</h3>
+        <div id="luxuryShop" class="list"></div>
+      </div>
+
+      <div id="weddingCard" class="card hidden">
+        <h3>Lễ cưới</h3>
+        <div id="weddingShop"></div>
+      </div>
+
+      <div class="card">
+        <h3>Đánh giá từ khách hàng</h3>
+        <div id="reviewSummary"></div>
+        <div id="reviewList" class="list"></div>
+      </div>
+
+      <div class="card center">
+        <button class="btn danger" onclick="resetAllData()">Xóa dữ liệu &amp; chơi lại từ đầu</button>
+      </div>
+    </section>
+
+    <!-- VIEW: ALBUM -->
+    <section id="view-album" class="view hidden">
+      <div class="card">
+        <h2>Sammelalbum · Bộ sưu tập thẻ</h2>
+        <p id="albumCount" class="muted"></p>
+        <div id="albumTabs" class="tabs"></div>
+        <div id="albumGrid" class="album-grid"></div>
+      </div>
+    </section>
+
+    <!-- VIEW: DICT -->
+    <section id="view-dict" class="view hidden">
+      <div class="card">
+        <h2>Wörterbuch · Từ điển Đức - Việt</h2>
+        <div id="dictGrid" class="list"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="dock">
+  <!-- ACTION BAR WHEN OPEN -->
+  <div id="actionRow" class="action-row hidden">
+    <button class="btn danger" onclick="trashPlate()">🗑 Bỏ</button>
+    <button class="btn primary" onclick="serveOrder()">✓ Servieren · Giao món</button>
+    <button class="btn ghost" onclick="closeEarly()">Đóng sớm</button>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button id="navPlay" class="active" onclick="switchView('play')">🥖 Quầy</button>
+    <button id="navRestock" onclick="switchView('restock')">📦 Kho</button>
+    <button id="navShop" onclick="switchView('shop')">🏪 Tiệm</button>
+    <button id="navAlbum" onclick="switchView('album')">🃏 Thẻ</button>
+    <button id="navDict" onclick="switchView('dict')">📖 Từ điển</button>
+  </nav>
+
+  </div>
+</div>
+  <div class="rotate-lock"><p><b>Hãy xoay dọc điện thoại</b><br>Bitte das Handy hochkant halten.</p></div>
+
+  <!-- MODALS -->
+  <div id="nameModal" class="modal hidden">
+    <div class="modal-box">
+      <p class="eyebrow">Willkommen!</p>
+      <h2>Đặt tên tiệm bánh của bạn</h2>
+      <input id="shopNameInput" type="text" placeholder="Ví dụ: Uyển Nhi Bäckerei" maxlength="32" />
+      <button class="btn primary wide" onclick="confirmShopName()">Tiếp tục</button>
+    </div>
+  </div>
+
+  <div id="guideModal" class="modal hidden">
+    <div class="modal-box">
+      <p class="eyebrow">Hướng dẫn nhanh</p>
+      <h2>Cách chơi Deutsche Bäckerei</h2>
+      <p class="muted">1. Vào <b>Kho</b> nhập nguyên liệu trước khi mở cửa.<br>
+        2. Khi khách gọi món, chọn bánh/thịt đúng phiếu gọi món.<br>
+        3. Bấm lò nướng để bánh đạt <b>knusprig ✓</b> rồi giao.<br>
+        4. Lên cấp để mở thêm nhiều điều mới!</p>
+      <button class="btn primary wide" onclick="goToInitialRestock()">Đi nhập hàng ngay</button>
+    </div>
+  </div>
+
+  <div id="managerModal" class="modal hidden"><div id="managerBody" class="modal-box"></div></div>
+  <div id="summaryModal" class="modal hidden"><div id="summaryBody" class="modal-box"></div></div>
+  <div id="cardModal" class="modal hidden"><div id="cardBody" class="modal-box"></div></div>
+  <div id="lv80Modal" class="modal hidden"><div id="lv80Body" class="modal-box"></div></div>
+  <div id="weddingModal" class="modal hidden"><div id="weddingBody" class="modal-box"></div></div>
+
+  <!-- Nạp data.js TRƯỚC game.js -->
+  <script src="data.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
