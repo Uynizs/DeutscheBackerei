@@ -57,7 +57,7 @@ let plate = emptyPlate();
 const modalOpen = () => !!document.querySelector('.modal:not(.hidden)');
 const sideways = () => matchMedia('(orientation: landscape) and (max-height: 500px) and (pointer: coarse)').matches;
 const running = () => !sideways() && state.phase === 'open' && view === 'play' && !paused && !modalOpen() && !document.hidden;
-const xpNeeded = lv => 120 + lv * 65 + lv * lv * 4;
+const xpNeeded = lv => 60 + lv * 4; // tổng ~25.700 XP tới Lv 100 (khoảng 1 tuần, ~1 giờ/ngày)
 const cap = () => 20 + state.storageLevel * 10;
 const unlocked = list => list.filter(x => x.unlockLv <= state.level);
 const inStock = list => unlocked(list).filter(x => state.stock[x.id] > 0);
@@ -89,13 +89,25 @@ function sfx(name) {
     }
   } catch (e) {}
 }
+let lastUtterance = null; // giữ tham chiếu để Chrome không ngắt giữa chừng
 function speak(text) {
-  if (!('speechSynthesis' in window)) return;
-  const u = new SpeechSynthesisUtterance(text);
+  if (!('speechSynthesis' in window)) { toast('Trình duyệt này không hỗ trợ đọc tiếng. Hãy mở bằng Chrome hoặc Safari.'); return; }
+  const u = lastUtterance = new SpeechSynthesisUtterance(text);
   u.lang = 'de-DE'; u.rate = 0.88;
   const v = speechSynthesis.getVoices().find(v => /^de[-_]/i.test(v.lang));
   if (v) u.voice = v;
-  speechSynthesis.cancel(); speechSynthesis.speak(u);
+  u.onerror = e => { if (!['interrupted', 'canceled'].includes(e.error)) toast('Chưa phát được tiếng. Chạm 🔊 để nghe lại.'); };
+  if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+  speechSynthesis.resume(); speechSynthesis.speak(u);
+}
+// Điện thoại chỉ cho phát tiếng sau một lần chạm: mở khóa ở lần chạm đầu tiên
+document.addEventListener('click', () => {
+  if (!('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u);
+}, { once: true, capture: true });
+function speakOrder() {
+  const o = state.day.order;
+  if (state.sound && state.phase === 'open' && o) speak(`${o.sDe} ${orderSentence(o)}`);
 }
 const sayBtn = text => `<button class="say" data-say="${esc(text)}" aria-label="Nghe phát âm">🔊</button>`;
 document.addEventListener('click', e => { const b = e.target.closest('[data-say]'); if (b) speak(b.dataset.say); });
@@ -147,7 +159,7 @@ function updateHUD() {
 }
 function toggleSound() { state.sound = !state.sound; save(); updateHUD(); sfx('tap'); }
 function toggleStudyMode() { state.hideVi = !state.hideVi; save(); renderView(); }
-function togglePause() { paused = !paused; updateHUD(); }
+function togglePause() { paused = !paused; updateHUD(); if (!paused && view === 'play') speakOrder(); }
 
 const MESSAGES = {
   5:'Mở Trà & Cà phê!', 10:'Mở Trà sữa & Topping!', 20:'Mở thuê Thợ nướng!',
