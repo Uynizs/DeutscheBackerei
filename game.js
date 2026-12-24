@@ -7,7 +7,7 @@ const WAGES = {
   drinkStaff: 6, meatStaff: 8, wurstStaff: 8, meatPrep: 7,
   toppingStaff: 6, cakeIngStaff: 7, cakeSeller: 8, runner: 7, manager: 15
 };
-const PATIENCE = 45, CARD_CHANCE = 0.12;
+const PATIENCE = 45, CARD_CHANCE = 0.25;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const rnd = list => list[Math.floor(Math.random() * list.length)];
